@@ -83,6 +83,18 @@ export default function UsersDisplay() {
                       </div>
                     </div>
                   )}
+                  {/* Role Badge - Top Right */}
+                  {user.role && user.role !== 'admin' && (
+                    <div className="absolute top-2 right-2 z-20">
+                      <span className={`px-2.5 py-1 text-xs font-semibold rounded-md shadow-lg ${
+                        user.role === 'platinum' ? 'bg-blue-600 text-white' :
+                        user.role === 'gold' ? 'bg-yellow-500 text-white' :
+                        'bg-zinc-600 text-white'
+                      }`}>
+                        {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                      </span>
+                    </div>
+                  )}
                   {/* Overlay gradient */}
                   <div className="absolute inset-0 bg-gradient-to-t from-zinc-900/80 via-zinc-900/40 to-transparent" />
                 </div>

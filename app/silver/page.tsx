@@ -6,7 +6,6 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import { getCurrentUser, User } from '@/lib/auth';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import RoleUsersDisplay from '@/components/RoleUsersDisplay';
-import RoleSearchBar from '@/components/RoleSearchBar';
 import RoleFilterBar from '@/components/RoleFilterBar';
 
 export default function SilverPage() {
@@ -58,17 +57,18 @@ export default function SilverPage() {
     <ProtectedRoute>
       <div className="w-full min-h-screen pb-12 bg-[#1a1a1a]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-          <RoleSearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
           <RoleFilterBar
             availableRoles={['silver']}
             selectedRole={filterRole}
             selectedGender={filterGender}
             minAge={filterMinAge}
             maxAge={filterMaxAge}
+            searchQuery={searchQuery}
             onRoleChange={setFilterRole}
             onGenderChange={setFilterGender}
             onMinAgeChange={setFilterMinAge}
             onMaxAgeChange={setFilterMaxAge}
+            onSearchChange={setSearchQuery}
             onClearFilters={handleClearFilters}
           />
           <RoleUsersDisplay 
