@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 
 export async function POST(request: NextRequest) {
   try {
-    const { email, password, name, role } = await request.json();
+    const { email, password, name, role, photo, phoneNumber, profession, age, gender } = await request.json();
 
     // Validation
     if (!email || !password) {
@@ -52,10 +52,31 @@ export async function POST(request: NextRequest) {
       // Hash password
       const hashedPassword = await bcrypt.hash(password, 10);
 
-      // Insert new user
+      // Validate age if provided
+      const ageValue = age !== null && age !== undefined ? (typeof age === 'string' ? parseInt(age) : age) : null;
+      if (ageValue !== null) {
+        if (isNaN(ageValue) || ageValue < 1 || ageValue > 150) {
+          return NextResponse.json(
+            { error: 'Please enter a valid age (1-150)' },
+            { status: 400 }
+          );
+        }
+      }
+
+      // Insert new user with all fields
       const result = await client.query(
-        'INSERT INTO users (email, password, name, role) VALUES ($1, $2, $3, $4) RETURNING id, email, name, role',
-        [email, hashedPassword, name || null, userRole]
+        'INSERT INTO users (email, password, name, role, photo, phone_number, profession, age, gender) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id, email, name, role, photo, phone_number, profession, age, gender',
+        [
+          email, 
+          hashedPassword, 
+          name || null, 
+          userRole, 
+          photo || null,
+          phoneNumber || null,
+          profession || null,
+          ageValue,
+          gender || null
+        ]
       );
 
       return NextResponse.json(
@@ -66,6 +87,11 @@ export async function POST(request: NextRequest) {
             email: result.rows[0].email,
             name: result.rows[0].name,
             role: result.rows[0].role,
+            photo: result.rows[0].photo,
+            phoneNumber: result.rows[0].phone_number,
+            profession: result.rows[0].profession,
+            age: result.rows[0].age,
+            gender: result.rows[0].gender,
           },
         },
         { status: 201 }

@@ -1,26 +1,47 @@
-import Link from "next/link";
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import MembershipBanner from "@/components/MembershipBanner";
+import UsersDisplay from "@/components/UsersDisplay";
+import { getCurrentUser, User } from '@/lib/auth';
 
 export default function Home() {
-  return (
-    <div className="text-center space-y-6">
-      <h1 className="text-4xl font-bold mb-4">Welcome to Next.js!</h1>
-      <p className="text-lg text-zinc-600 dark:text-zinc-400 mb-8">
-        Get started by logging in or creating an account
-      </p>
-      <div className="flex gap-4 justify-center">
-        <Link
-          href="/login"
-          className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors"
-        >
-          Login
-        </Link>
-        <Link
-          href="/register"
-          className="bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 font-semibold py-3 px-6 rounded-lg transition-colors"
-        >
-          Register
-        </Link>
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const currentUser = getCurrentUser();
+    setUser(currentUser);
+    
+    if (currentUser) {
+      // Redirect to role-specific page
+      const userRole = currentUser.role;
+      if (userRole === 'admin') {
+        router.push('/admin');
+      } else {
+        router.push(`/${userRole}`);
+      }
+    } else {
+      setLoading(false);
+    }
+  }, [router]);
+
+  // Show loading state while checking user
+  if (loading && user) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-lg">Redirecting...</div>
       </div>
+    );
+  }
+
+  // Show home page with membership cards for non-logged-in users
+  return (
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+      <MembershipBanner />
+      <UsersDisplay />
     </div>
   );
 }

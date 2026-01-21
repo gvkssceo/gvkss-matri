@@ -29,7 +29,7 @@ export default function ProtectedRoute({
     }
 
     if (requiredRole && !hasRole(currentUser, requiredRole)) {
-      router.push('/dashboard');
+      router.push('/');
       return;
     }
 

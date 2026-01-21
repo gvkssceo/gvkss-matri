@@ -3,6 +3,9 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --navbar-bg: #ffffff;
+  --navbar-text: #3f3f46;
+  --navbar-border: #e4e4e7;
 }
 
 @theme inline {
@@ -12,15 +15,127 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light dark;
+}
+
+html.dark {
+  color-scheme: dark;
+  --background: #09090b;
+  --foreground: #fafafa;
+  --navbar-bg: #18181b;
+  --navbar-text: #d4d4d8;
+  --navbar-border: #27272a;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--background);
+  color: var(--foreground);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* Navbar styling - ensure it stands out */
+nav {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  border-color: #d4d4d8 !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dark nav {
+  background-color: rgba(24, 24, 27, 0.95) !important;
+  border-color: #3f3f46 !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Ensure text is visible in light mode */
+nav a:not([class*="bg-"]):not([class*="text-"]) {
+  color: #18181b !important;
+}
+
+.dark nav a:not([class*="bg-"]):not([class*="text-"]) {
+  color: #fafafa !important;
+}
+
+/* Search input styling */
+nav input {
+  background-color: #ffffff !important;
+  color: #18181b !important;
+  border-color: #d4d4d8 !important;
+}
+
+nav input::placeholder {
+  color: #71717a !important;
+}
+
+.dark nav input {
+  background-color: #27272a !important;
+  color: #fafafa !important;
+  border-color: #3f3f46 !important;
+}
+
+.dark nav input::placeholder {
+  color: #a1a1aa !important;
+}
+
+/* Membership card text improvements for light mode */
+.bg-yellow-50 .text-amber-900,
+.bg-yellow-50 h3,
+.bg-yellow-50 div {
+  color: #78350f !important;
+}
+
+.bg-purple-50 .text-purple-900,
+.bg-purple-50 h3,
+.bg-purple-50 div {
+  color: #581c87 !important;
+}
+
+.bg-slate-50 .text-slate-900,
+.bg-slate-50 h3,
+.bg-slate-50 div {
+  color: #0f172a !important;
+}
+
+.bg-slate-50 ul li,
+.bg-slate-50 ul li svg {
+  color: #0f172a !important;
+}
+
+/* Silver card dark mode text visibility - using data attribute for specificity */
+.dark [data-plan="silver"] h3,
+.dark [data-plan="silver"] > div > div,
+.dark [data-plan="silver"] > div > h3,
+.dark [data-plan="silver"] ul,
+.dark [data-plan="silver"] ul li,
+.dark [data-plan="silver"] ul li span,
+.dark [data-plan="silver"] .text-white,
+.dark [data-plan="silver"] .text-slate-100,
+.dark [data-plan="silver"] .text-slate-200 {
+  color: #ffffff !important;
+}
+
+.dark [data-plan="silver"] ul li svg {
+  color: #ffffff !important;
+  fill: #ffffff !important;
+}
+
+/* Fallback selectors using background class */
+.dark .bg-slate-700\/50 h3,
+.dark .bg-slate-700\/50 > div > div,
+.dark .bg-slate-700\/50 ul li,
+.dark .bg-slate-700\/50 ul li span,
+.dark .bg-slate-800\/60 h3,
+.dark .bg-slate-800\/60 > div > div,
+.dark .bg-slate-800\/60 ul li,
+.dark .bg-slate-800\/60 ul li span {
+  color: #ffffff !important;
+}
+
+.dark .bg-slate-700\/50 ul li svg,
+.dark .bg-slate-800\/60 ul li svg {
+  color: #ffffff !important;
+  fill: #ffffff !important;
 }

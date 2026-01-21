@@ -20,6 +20,11 @@ export async function initDatabase() {
           password VARCHAR(255) NOT NULL,
           name VARCHAR(255),
           role VARCHAR(50) DEFAULT 'silver' CHECK (role IN ('admin', 'gold', 'silver', 'platinum')),
+          photo VARCHAR(500),
+          phone_number VARCHAR(20),
+          profession VARCHAR(255),
+          age INTEGER,
+          gender VARCHAR(20),
           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
           updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
@@ -58,6 +63,81 @@ export async function initDatabase() {
             throw constraintError;
           }
         }
+      }
+
+      // Check and add photo column if it doesn't exist
+      const photoColumnExists = await client.query(`
+        SELECT EXISTS (
+          SELECT FROM information_schema.columns 
+          WHERE table_name = 'users' AND column_name = 'photo'
+        );
+      `);
+
+      if (!photoColumnExists.rows[0].exists) {
+        await client.query(`
+          ALTER TABLE users ADD COLUMN photo VARCHAR(500);
+        `);
+        console.log('Photo column added successfully');
+      }
+
+      // Check and add phone_number column if it doesn't exist
+      const phoneColumnExists = await client.query(`
+        SELECT EXISTS (
+          SELECT FROM information_schema.columns 
+          WHERE table_name = 'users' AND column_name = 'phone_number'
+        );
+      `);
+
+      if (!phoneColumnExists.rows[0].exists) {
+        await client.query(`
+          ALTER TABLE users ADD COLUMN phone_number VARCHAR(20);
+        `);
+        console.log('Phone number column added successfully');
+      }
+
+      // Check and add profession column if it doesn't exist
+      const professionColumnExists = await client.query(`
+        SELECT EXISTS (
+          SELECT FROM information_schema.columns 
+          WHERE table_name = 'users' AND column_name = 'profession'
+        );
+      `);
+
+      if (!professionColumnExists.rows[0].exists) {
+        await client.query(`
+          ALTER TABLE users ADD COLUMN profession VARCHAR(255);
+        `);
+        console.log('Profession column added successfully');
+      }
+
+      // Check and add age column if it doesn't exist
+      const ageColumnExists = await client.query(`
+        SELECT EXISTS (
+          SELECT FROM information_schema.columns 
+          WHERE table_name = 'users' AND column_name = 'age'
+        );
+      `);
+
+      if (!ageColumnExists.rows[0].exists) {
+        await client.query(`
+          ALTER TABLE users ADD COLUMN age INTEGER;
+        `);
+        console.log('Age column added successfully');
+      }
+
+      // Check and add gender column if it doesn't exist
+      const genderColumnExists = await client.query(`
+        SELECT EXISTS (
+          SELECT FROM information_schema.columns 
+          WHERE table_name = 'users' AND column_name = 'gender'
+        );
+      `);
+
+      if (!genderColumnExists.rows[0].exists) {
+        await client.query(`
+          ALTER TABLE users ADD COLUMN gender VARCHAR(20);
+        `);
+        console.log('Gender column added successfully');
       }
     }
     

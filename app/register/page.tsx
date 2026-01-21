@@ -3,6 +3,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import FormInput from '@/components/ui/FormInput';
+import Button from '@/components/ui/Button';
+import Alert from '@/components/ui/Alert';
+import PhotoCapture from '@/components/PhotoCapture';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -12,15 +16,23 @@ export default function RegisterPage() {
     password: '',
     confirmPassword: '',
     role: 'silver' as 'gold' | 'silver' | 'platinum',
+    photo: null as string | null,
+    phoneNumber: '',
+    profession: '',
+    age: '',
+    gender: '',
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const handlePhotoCapture = (photoPath: string | null) => {
+    setFormData({ ...formData, photo: photoPath });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
-    // Validation
     if (formData.password !== formData.confirmPassword) {
       setError('Passwords do not match');
       return;
@@ -28,6 +40,18 @@ export default function RegisterPage() {
 
     if (formData.password.length < 6) {
       setError('Password must be at least 6 characters');
+      return;
+    }
+
+    // Validate age
+    if (formData.age && (isNaN(Number(formData.age)) || Number(formData.age) < 1 || Number(formData.age) > 150)) {
+      setError('Please enter a valid age (1-150)');
+      return;
+    }
+
+    // Validate phone number (basic validation)
+    if (formData.phoneNumber && formData.phoneNumber.length < 10) {
+      setError('Please enter a valid phone number');
       return;
     }
 
@@ -44,13 +68,17 @@ export default function RegisterPage() {
           email: formData.email,
           password: formData.password,
           role: formData.role,
+          photo: formData.photo,
+          phoneNumber: formData.phoneNumber || null,
+          profession: formData.profession || null,
+          age: formData.age ? parseInt(formData.age) : null,
+          gender: formData.gender || null,
         }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        // Redirect to login page after successful registration
         router.push('/login?registered=true');
       } else {
         setError(data.error || 'Registration failed');
@@ -68,96 +96,115 @@ export default function RegisterPage() {
         <h1 className="text-3xl font-bold mb-6 text-center">Register</h1>
         
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium mb-2">
-              Name (Optional)
-            </label>
-            <input
-              type="text"
-              id="name"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full px-4 py-2 border border-zinc-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
-            />
-          </div>
+          <FormInput
+            label="Name (Optional)"
+            type="text"
+            id="name"
+            value={formData.name}
+            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+          />
 
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-2">
-              Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="w-full px-4 py-2 border border-zinc-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
-              required
-            />
-          </div>
+          <FormInput
+            label="Age (Optional)"
+            type="number"
+            id="age"
+            value={formData.age}
+            onChange={(e) => setFormData({ ...formData, age: e.target.value })}
+            min={1}
+            max={150}
+            placeholder="Enter your age"
+          />
 
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-2">
-              Password
-            </label>
-            <input
-              type="password"
-              id="password"
-              value={formData.password}
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              className="w-full px-4 py-2 border border-zinc-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
-              required
-              minLength={6}
-            />
-          </div>
+          <FormInput
+            label="Gender (Optional)"
+            id="gender"
+            value={formData.gender}
+            onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
+            select
+            options={[
+              { value: '', label: 'Select Gender' },
+              { value: 'male', label: 'Male' },
+              { value: 'female', label: 'Female' },
+              { value: 'other', label: 'Other' },
+              { value: 'prefer-not-to-say', label: 'Prefer not to say' },
+            ]}
+          />
 
-          <div>
-            <label htmlFor="confirmPassword" className="block text-sm font-medium mb-2">
-              Confirm Password
-            </label>
-            <input
-              type="password"
-              id="confirmPassword"
-              value={formData.confirmPassword}
-              onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-              className="w-full px-4 py-2 border border-zinc-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
-              required
-              minLength={6}
-            />
-          </div>
+          <FormInput
+            label="Email"
+            type="email"
+            id="email"
+            value={formData.email}
+            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            required
+          />
 
-          <div>
-            <label htmlFor="role" className="block text-sm font-medium mb-2">
-              Select Plan
-            </label>
-            <select
-              id="role"
-              value={formData.role}
-              onChange={(e) => setFormData({ ...formData, role: e.target.value as 'gold' | 'silver' | 'platinum' })}
-              className="w-full px-4 py-2 border border-zinc-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
-              required
-            >
-              <option value="silver">Silver</option>
-              <option value="gold">Gold</option>
-              <option value="platinum">Platinum</option>
-            </select>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-              Choose your membership plan
-            </p>
-          </div>
+          <FormInput
+            label="Phone Number (Optional)"
+            type="tel"
+            id="phoneNumber"
+            value={formData.phoneNumber}
+            onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
+            placeholder="+1234567890"
+          />
 
-          {error && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-3 rounded-lg">
-              {error}
-            </div>
-          )}
+          <FormInput
+            label="Profession (Optional)"
+            type="text"
+            id="profession"
+            value={formData.profession}
+            onChange={(e) => setFormData({ ...formData, profession: e.target.value })}
+            placeholder="e.g., Software Engineer, Doctor, Teacher"
+          />
 
-          <button
+          <PhotoCapture onPhotoCapture={handlePhotoCapture} />
+
+          <FormInput
+            label="Password"
+            type="password"
+            id="password"
+            value={formData.password}
+            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+            required
+            minLength={6}
+          />
+
+          <FormInput
+            label="Confirm Password"
+            type="password"
+            id="confirmPassword"
+            value={formData.confirmPassword}
+            onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+            required
+            minLength={6}
+          />
+
+          <FormInput
+            label="Select Plan"
+            id="role"
+            value={formData.role}
+            onChange={(e) => setFormData({ ...formData, role: e.target.value as 'gold' | 'silver' | 'platinum' })}
+            select
+            options={[
+              { value: 'silver', label: 'Silver' },
+              { value: 'gold', label: 'Gold' },
+              { value: 'platinum', label: 'Platinum' },
+            ]}
+            required
+            helperText="Choose your membership plan"
+          />
+
+          {error && <Alert type="error" message={error} />}
+
+          <Button
             type="submit"
+            variant="primary"
+            fullWidth
             disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            loading={loading}
           >
-            {loading ? 'Registering...' : 'Register'}
-          </button>
+            Register
+          </Button>
         </form>
 
         <p className="mt-6 text-center text-sm text-zinc-600 dark:text-zinc-400">

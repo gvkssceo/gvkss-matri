@@ -7,6 +7,11 @@ export interface User {
   email: string;
   name?: string;
   role: UserRole;
+  photo?: string | null;
+  phoneNumber?: string | null;
+  profession?: string | null;
+  age?: number | null;
+  gender?: string | null;
 }
 
 // Role hierarchy (higher number = more permissions)

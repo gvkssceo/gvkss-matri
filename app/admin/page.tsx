@@ -24,7 +24,7 @@ export default function AdminPage() {
   useEffect(() => {
     const currentUser = getCurrentUser();
     if (!currentUser || currentUser.role !== 'admin') {
-      router.push('/dashboard');
+      router.push('/');
       return;
     }
     setUser(currentUser);
@@ -75,10 +75,10 @@ export default function AdminPage() {
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-3xl font-bold">Admin Panel</h1>
             <Link
-              href="/dashboard"
+              href="/register"
               className="text-blue-600 hover:text-blue-700 font-medium"
             >
-              ← Back to Dashboard
+              + Add User
             </Link>
           </div>
 
